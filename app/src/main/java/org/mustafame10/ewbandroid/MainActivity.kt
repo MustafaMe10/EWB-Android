@@ -64,7 +64,7 @@ class MainActivity : Activity() {
 
         canvas = CircuitCanvasView(this)
         body.addView(canvas, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
-        root.addView(body, LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+        root.addView(body, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
 
         status = TextView(this).apply {
             text = "Ready  |  Landscape workbench  |  No simulation results until a verified engine is integrated"
