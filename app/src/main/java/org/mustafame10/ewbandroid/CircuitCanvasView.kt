@@ -17,7 +17,7 @@ class CircuitCanvasView(context: Context) : View(context) {
     var pendingTool: String? = null
         set(value) { field = value; wireStart = null; invalidate() }
     var onStatus: ((String) -> Unit)? = null
-    private val document = CircuitDocument()
+    private var document = CircuitDocument()
     private var wireStart: TerminalRef? = null
     private var selected: CircuitPart? = null
     private var moving: CircuitPart? = null
@@ -36,6 +36,18 @@ class CircuitCanvasView(context: Context) : View(context) {
     })
 
     init { setBackgroundColor(Color.WHITE) }
+    fun exportCircuit(): String = document.toJson()
+
+    fun importCircuit(json: String) {
+        document = CircuitDocument.fromJson(json)
+        selected = null
+        moving = null
+        wireStart = null
+        pendingTool = null
+        invalidate()
+        onStatus?.invoke("Circuit loaded: ${document.parts.size} components, ${document.wires.size} wires")
+    }
+
     fun zoomIn() = zoomAt(1.25f, width / 2f, height / 2f)
     fun zoomOut() = zoomAt(0.8f, width / 2f, height / 2f)
     fun resetZoom() { scale = 1f; offsetX = 0f; offsetY = 0f; invalidate(); onStatus?.invoke("Zoom 100%") }
