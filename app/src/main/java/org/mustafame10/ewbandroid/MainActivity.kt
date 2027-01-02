@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.view.Gravity
 import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -28,25 +29,43 @@ class MainActivity : Activity() {
         val toolbar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(4, 3, 4, 3)
+            setPadding(dp(6), dp(3), dp(4), dp(3))
             setBackgroundColor(Color.rgb(45, 57, 70))
         }
         val title = TextView(this).apply {
-            text = "EWB | File  Edit  View  Circuit  Analysis  Window  Help"
-            textSize = 11f
+            text = "EWB"
+            textSize = 17f
+            setTypeface(null, android.graphics.Typeface.BOLD)
             setTextColor(Color.WHITE)
-            setPadding(5, 8, 5, 8)
+            gravity = Gravity.CENTER
+            setPadding(dp(8), 0, dp(8), 0)
         }
-        toolbar.addView(title, LinearLayout.LayoutParams(0, dp(42), 1f))
-        toolbar.addView(toolButton("Open") { openCircuit() })
-        toolbar.addView(toolButton("Save") { saveCircuit() })
-        toolbar.addView(toolButton("Run") {
+        toolbar.addView(title, LinearLayout.LayoutParams(dp(58), dp(44)))
+
+        // Keep action buttons at their natural touch size; swipe this strip on narrow screens.
+        val actions = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        actions.addView(toolButton("Open") { openCircuit() })
+        actions.addView(toolButton("Save") { saveCircuit() })
+        actions.addView(toolButton("Run") {
             status.text = "Simulation engine is not integrated; no calculated results are available"
         })
-        toolbar.addView(toolButton("Stop") { status.text = "Simulation stopped" })
-        toolbar.addView(toolButton("−") { canvas.zoomOut() })
-        toolbar.addView(toolButton("100%") { canvas.resetZoom() })
-        toolbar.addView(toolButton("+") { canvas.zoomIn() })
+        actions.addView(toolButton("Stop") { status.text = "Simulation stopped" })
+        actions.addView(toolButton("−") { canvas.zoomOut() })
+        actions.addView(toolButton("100%") { canvas.resetZoom() })
+        actions.addView(toolButton("+") { canvas.zoomIn() })
+        val actionScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            isFillViewport = false
+            overScrollMode = ScrollView.OVER_SCROLL_IF_CONTENT_SCROLLS
+            addView(actions, HorizontalScrollView.LayoutParams(
+                HorizontalScrollView.LayoutParams.WRAP_CONTENT,
+                HorizontalScrollView.LayoutParams.MATCH_PARENT
+            ))
+        }
+        toolbar.addView(actionScroll, LinearLayout.LayoutParams(0, dp(48), 1f))
         root.addView(toolbar)
 
         val body = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -168,11 +187,13 @@ class MainActivity : Activity() {
 
     private fun toolButton(label: String, action: () -> Unit) = Button(this).apply {
         text = label
-        textSize = 10f
+        textSize = 12f
         isAllCaps = false
         minHeight = 0
         minimumHeight = 0
-        setPadding(3, 0, 3, 0)
+        minWidth = dp(52)
+        minimumWidth = dp(52)
+        setPadding(dp(7), 0, dp(7), 0)
         setOnClickListener { action() }
     }
 
