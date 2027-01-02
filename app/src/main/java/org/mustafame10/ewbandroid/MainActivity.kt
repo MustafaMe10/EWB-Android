@@ -1,6 +1,7 @@
 package org.mustafame10.ewbandroid
 
 import android.app.Activity
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
@@ -37,6 +38,8 @@ class MainActivity : Activity() {
             setPadding(5, 8, 5, 8)
         }
         toolbar.addView(title, LinearLayout.LayoutParams(0, dp(42), 1f))
+        toolbar.addView(toolButton("Open") { openCircuit() })
+        toolbar.addView(toolButton("Save") { saveCircuit() })
         toolbar.addView(toolButton("Run") {
             status.text = "Simulation engine is not integrated; no calculated results are available"
         })
@@ -122,6 +125,47 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
+    private fun openCircuit() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "application/json"
+        }
+        startActivityForResult(intent, REQUEST_OPEN)
+    }
+
+    private fun saveCircuit() {
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "application/json"
+            putExtra(Intent.EXTRA_TITLE, "circuit.ewb.json")
+        }
+        startActivityForResult(intent, REQUEST_SAVE)
+    }
+
+    @Deprecated("Use the document picker result")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        try {
+            when (requestCode) {
+                REQUEST_SAVE -> {
+                    contentResolver.openOutputStream(uri)?.use { output ->
+                        output.write(canvas.exportCircuit().toByteArray(Charsets.UTF_8))
+                    } ?: error("Could not open the selected file")
+                    status.text = "Circuit saved"
+                }
+                REQUEST_OPEN -> {
+                    val json = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                        ?: error("Could not read the selected file")
+                    canvas.importCircuit(json)
+                }
+            }
+        } catch (e: Exception) {
+            status.text = "File error: ${e.message ?: "unknown error"}"
+        }
+    }
+
     private fun toolButton(label: String, action: () -> Unit) = Button(this).apply {
         text = label
         textSize = 10f
@@ -130,6 +174,11 @@ class MainActivity : Activity() {
         minimumHeight = 0
         setPadding(3, 0, 3, 0)
         setOnClickListener { action() }
+    }
+
+    companion object {
+        private const val REQUEST_OPEN = 4101
+        private const val REQUEST_SAVE = 4102
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
